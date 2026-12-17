@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatLine, parseLine, parseLedger, insertLine, installments, deltaFor, addMonths } from '../src/domain/ledger.js';
+import { formatLine, parseLine, parseLedger, insertLine, deltaFor, addMonths } from '../src/domain/ledger.js';
+import { purchasePlan, loanPlan, pricePayment, planStatus, upcomingByMonth } from '../src/domain/plans.js';
 import { balances, monthSummary, parseBudget, budgetRows } from '../src/domain/reports.js';
 import { parseRecurring, dueRecurring } from '../src/domain/recurring.js';
 import { parseOFX } from '../src/import/ofx.js';
@@ -26,12 +27,27 @@ test('insertLine ordena por data', () => {
   assert.deepEqual(parseLedger(c).map((e) => e.desc), ['a', 'b', 'c']);
 });
 
-test('parcelas', () => {
-  const p = installments({ date: '2026-01-31', total: -10000, n: 3, desc: 'TV', account: 'A', category: 'casa' });
+test('compra parcelada', () => {
+  const p = purchasePlan({ first: '2026-01-31', total: 10000, n: 3, desc: 'TV', account: 'Cartão', category: 'casa', key: 'tv' });
   assert.deepEqual(p.map((x) => x.date), ['2026-01-31', '2026-02-28', '2026-03-31']);
   assert.equal(p.reduce((s, x) => s + x.amount, 0), -10000);
-  assert.equal(p[2].desc, 'TV (3/3)');
+  assert.deepEqual([p[0].amount, p[2].desc, p[2].id], [-3334, 'TV (3/3)', 'plano:tv:3/3']);
+  const fixed = purchasePlan({ first: '2026-01-10', installment: 5000, n: 2, desc: 'X', account: 'A', category: '', key: 'x' });
+  assert.deepEqual(fixed.map((x) => x.amount), [-5000, -5000]);
   assert.equal(addMonths('2026-12', 1), '2027-01');
+  // ida e volta pelo texto mantém o id
+  assert.equal(parseLine(formatLine(p[1])).id, 'plano:tv:2/3');
+});
+
+test('empréstimo Price e situação', () => {
+  assert.equal(pricePayment(1000000, 0.02, 12), 94560);
+  assert.equal(pricePayment(1200, 0, 12), 100);
+  const l = loanPlan({ date: '2026-01-05', first: '2026-02-05', n: 3, principal: 300000, rate: 0, desc: 'Emp', account: 'A', category: 'emprestimo', key: 'e' });
+  assert.equal(l.length, 4);
+  assert.equal(l[0].amount, 300000);
+  const st = planStatus(l, '2026-02-10')[0];
+  assert.deepEqual([st.loan, st.paid, st.remaining, st.remainingAmount, st.next.date, st.desc], [true, 1, 2, 200000, '2026-03-05', 'Emp']);
+  assert.deepEqual([...upcomingByMonth(l, '2026-02', 3).values()], [100000, 100000, 100000]);
 });
 
 test('relatórios e orçamento', () => {

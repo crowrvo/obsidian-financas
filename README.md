@@ -19,7 +19,8 @@ Negativo é despesa, positivo é receita. `id:` (opcional) evita duplicar import
 
 ## Recursos
 - Painel: receitas, despesas, resultado e projeção com recorrentes pendentes, patrimônio, saldo por conta, orçamento vs. realizado, despesas por categoria, últimos 6 meses.
-- Lançamento rápido com parcelamento, transferências entre contas.
+- Barra de cadastros: despesa, receita, transferência, compra parcelada, empréstimo, recorrência, orçamento, conta, importação.
+- Compras parceladas (valor total ou valor da parcela) e empréstimos/financiamentos (taxa % a.m. pela tabela Price ou parcela informada). As parcelas são lançamentos normais com `id:plano:<chave>:<i>/<n>`; o painel mostra o que falta pagar, o próximo vencimento e o comprometimento dos próximos 6 meses.
 - Importação OFX/CSV de extratos com deduplicação.
 - Bloco ` ```fin-conta``` ` na nota da conta: saldo e últimos lançamentos.
 - `app.plugins.plugins.financas.api` (`monthSummary(ym)`, `balances()`) para o Central.

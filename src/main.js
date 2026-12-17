@@ -1,16 +1,16 @@
 import * as obsidian from 'obsidian';
-import { ACCOUNT_TYPES, DEFAULT_SETTINGS, VIEW_TYPE } from './constants.js';
+import { ACCOUNT_TYPES, BUDGET_TEMPLATE, DEFAULT_SETTINGS, RECURRING_TEMPLATE, VIEW_TYPE } from './constants.js';
 import { dueRecurring } from './domain/recurring.js';
 import { monthSummary, balances } from './domain/reports.js';
 import { AccountModal, EntryModal } from './modals/entry.js';
 import { ImportModal } from './modals/import.js';
+import { LoanModal, PurchaseModal } from './modals/plans.js';
+import { BudgetModal, RecurringModal } from './modals/rules.js';
 import { AccountPanel } from './panels/account.js';
 import { FinSettingTab } from './settings.js';
 import { FinStore } from './store.js';
 import { FinView } from './views/dashboard.js';
 
-const BUDGET_TEMPLATE = '# Orçamento mensal\n\nLimite de gasto por categoria (a categoria é a #tag do lançamento).\n\n- alimentacao: 1.000,00\n- transporte: 400,00\n';
-const RECURRING_TEMPLATE = '# Recorrentes\n\nGerados pelo comando "Gerar lançamentos recorrentes do mês". `até:AAAA-MM` é opcional.\n\n<!-- - dia 5 | -1.200,00 | Aluguel | [[Conta]] | #moradia | até:2027-12 -->\n';
 
 export default class FinancasPlugin extends obsidian.Plugin {
   async onload() {
@@ -28,6 +28,10 @@ export default class FinancasPlugin extends obsidian.Plugin {
     this.addRibbonIcon('wallet', 'Abrir Finanças', () => this.activateView());
     this.addCommand({ id: 'open', name: 'Abrir painel', callback: () => this.activateView() });
     this.addCommand({ id: 'new-entry', name: 'Novo lançamento', callback: () => this.openEntry() });
+    this.addCommand({ id: 'new-purchase', name: 'Nova compra parcelada', callback: () => this.openPurchase() });
+    this.addCommand({ id: 'new-loan', name: 'Novo empréstimo / financiamento', callback: () => this.openLoan() });
+    this.addCommand({ id: 'new-recurring', name: 'Nova recorrência', callback: () => this.openRecurring() });
+    this.addCommand({ id: 'set-budget', name: 'Definir limite de orçamento', callback: () => this.openBudget() });
     this.addCommand({ id: 'new-account', name: 'Nova conta', callback: () => this.openAccount() });
     this.addCommand({ id: 'import', name: 'Importar extrato (OFX/CSV)', callback: () => this.openImport() });
     this.addCommand({ id: 'recurring', name: 'Gerar lançamentos recorrentes do mês', callback: () => this.generateRecurring(window.moment().format('YYYY-MM')) });
@@ -68,6 +72,10 @@ export default class FinancasPlugin extends obsidian.Plugin {
 
   openEntry(pre) { new EntryModal(this.app, this, pre).open(); }
   openImport() { new ImportModal(this.app, this).open(); }
+  openPurchase(pre) { new PurchaseModal(this.app, this, pre).open(); }
+  openLoan(pre) { new LoanModal(this.app, this, pre).open(); }
+  openRecurring() { new RecurringModal(this.app, this).open(); }
+  openBudget() { new BudgetModal(this.app, this).open(); }
 
   async openAccount() {
     const p = this.store.paths;

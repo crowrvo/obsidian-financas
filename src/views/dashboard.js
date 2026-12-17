@@ -4,6 +4,7 @@ import { VIEW_TYPE, ACCOUNT_TYPES } from '../constants.js';
 import { addMonths } from '../domain/ledger.js';
 import { balances, budgetRows, history, monthSummary } from '../domain/reports.js';
 import { dueRecurring } from '../domain/recurring.js';
+import { planStatus, upcomingByMonth } from '../domain/plans.js';
 
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const ymLabel = (ym) => MONTHS[Number(ym.slice(5)) - 1] + '/' + ym.slice(2, 4);
@@ -40,10 +41,25 @@ export class FinView extends obsidian.ItemView {
     btn('chevron-left', 'Mês anterior', () => { this.ym = addMonths(this.ym, -1); this.render(); });
     nav.createEl('h2', { text: ymLabel(this.ym) });
     btn('chevron-right', 'Próximo mês', () => { this.ym = addMonths(this.ym, 1); this.render(); });
-    const actions = head.createDiv({ cls: 'fin-actions' });
-    actions.createEl('button', { text: 'Novo lançamento', cls: 'mod-cta' }).addEventListener('click', () => this.plugin.openEntry());
-    btn('repeat', 'Gerar recorrentes do mês', () => this.plugin.generateRecurring(this.ym), actions);
-    btn('file-down', 'Importar extrato', () => this.plugin.openImport(), actions);
+
+    const bar = el.createDiv({ cls: 'fin-quick' });
+    const quick = (icon, label, fn, cta) => {
+      const b = bar.createEl('button', { cls: cta ? 'mod-cta' : '' });
+      obsidian.setIcon(b.createSpan({ cls: 'fin-quick-icon' }), icon);
+      b.createSpan({ text: label });
+      b.addEventListener('click', fn);
+    };
+    const p = this.plugin;
+    quick('minus-circle', 'Despesa', () => p.openEntry({ kind: 'despesa' }), true);
+    quick('plus-circle', 'Receita', () => p.openEntry({ kind: 'receita' }));
+    quick('arrow-left-right', 'Transferência', () => p.openEntry({ kind: 'transferencia' }));
+    quick('credit-card', 'Compra parcelada', () => p.openPurchase());
+    quick('landmark', 'Empréstimo', () => p.openLoan());
+    quick('repeat', 'Recorrência', () => p.openRecurring());
+    quick('target', 'Orçamento', () => p.openBudget());
+    quick('wallet', 'Conta', () => p.openAccount());
+    quick('file-down', 'Importar', () => p.openImport());
+    quick('calendar-check', 'Gerar recorrentes', () => p.generateRecurring(this.ym));
 
     const s = monthSummary(store.entries, this.ym);
     const endOfMonth = this.ym + '-31';
@@ -102,6 +118,24 @@ export class FinView extends obsidian.ItemView {
       { values: h.map((x) => Math.round(x.income / 100)), cls: 'fin-bar-pos', name: 'receitas', fmt: (v) => kfmt(v * 100) },
       { values: h.map((x) => Math.round(x.expense / 100)), cls: 'fin-bar-neg', name: 'despesas', fmt: (v) => kfmt(v * 100) },
     ], 'Receitas e despesas por mês');
+
+    const today = window.moment().format('YYYY-MM-DD');
+    const plans = planStatus(store.entries, today).filter((x) => !x.done);
+    const pc = card('Parcelas e empréstimos');
+    if (!plans.length) pc.createEl('p', { cls: 'fin-muted', text: 'Nada parcelado em aberto.' });
+    for (const x of plans) {
+      const row = pc.createDiv({ cls: 'fin-budget' });
+      const top = row.createDiv({ cls: 'fin-row' });
+      obsidian.setIcon(top.createSpan({ cls: 'fin-muted' }), x.loan ? 'landmark' : 'credit-card');
+      top.createSpan({ text: x.desc });
+      top.createSpan({ cls: 'fin-amount is-neg', text: fmtMoney(x.remainingAmount, cur) });
+      row.createDiv({ cls: 'fin-muted', text: `${x.paid}/${x.n} pagas · próxima ${x.next.date.split('-').reverse().join('/')} (${fmtMoney(x.next.amount, cur)}) · ${x.account}` });
+      row.createDiv({ cls: 'fin-bar' }).createDiv({ cls: 'fin-bar-fill' }).style.width = Math.round((x.paid / x.n) * 100) + '%';
+    }
+    if (plans.length) {
+      const up = upcomingByMonth(store.entries, addMonths(this.ym, 1), 6);
+      groupedBars(pc, [...up.keys()].map(ymLabel), [{ values: [...up.values()].map((v) => Math.round(v / 100)), cls: 'fin-bar-neg', name: 'parcelas', fmt: (v) => kfmt(v * 100) }], 'Parcelas a pagar nos próximos meses');
+    }
 
     const last = card('Lançamentos do mês');
     const month = store.entries.filter((e) => e.date.startsWith(this.ym)).slice(-15).reverse();

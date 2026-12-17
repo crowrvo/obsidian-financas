@@ -38,7 +38,7 @@ export function parseLedger(text, source) {
   return out;
 }
 
-function money(c) {
+export function money(c) {
   const neg = c < 0;
   const s = (Math.abs(c) / 100).toFixed(2).split('.');
   return (neg ? '-' : '') + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + s[1];
@@ -94,17 +94,4 @@ export function clampDay(ym, day) {
   const [y, m] = ym.split('-').map(Number);
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
   return ym + '-' + String(Math.min(day, last)).padStart(2, '0');
-}
-
-// Parcelamento: total em centavos dividido em n linhas mensais; a diferença de arredondamento vai na 1ª parcela.
-export function installments({ date, total, n, desc, account, category }) {
-  const base = Math.trunc(total / n);
-  const rest = total - base * n;
-  const day = Number(date.slice(8, 10));
-  return Array.from({ length: n }, (_, i) => ({
-    date: i ? clampDay(addMonths(monthOf(date), i), day) : date,
-    amount: base + (i ? 0 : rest),
-    desc: `${desc} (${i + 1}/${n})`,
-    account, category, to: '', id: '',
-  }));
 }

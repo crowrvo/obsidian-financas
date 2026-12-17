@@ -40,3 +40,9 @@
 .fin-import-info { margin: 8px 0; color: var(--text-muted); }
 body.is-mobile .modal.fin-modal :is(input, select) { min-height: 40px; font-size: 16px; }
 .fin-view .kit-chart .pf-val { fill: var(--text-normal); font-size: 10px; }
+.fin-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.fin-quick button { display: inline-flex; align-items: center; gap: 6px; }
+.fin-quick-icon { display: flex; }
+.fin-quick-icon svg { width: 16px; height: 16px; }
+.fin-preview { margin: 8px 0; padding: 8px 12px; border-radius: 8px; background: var(--background-secondary); }
+@container (max-width: 520px) { .fin-quick button { flex: 1 1 45%; justify-content: center; } }

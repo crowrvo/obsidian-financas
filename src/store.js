@@ -1,9 +1,11 @@
 import * as obsidian from 'obsidian';
 import { parseMoney, sanitizeName } from 'obsidian-kit';
-import { paths } from './constants.js';
-import { formatLine, insertLine, monthOf, parseLedger } from './domain/ledger.js';
+import { BUDGET_TEMPLATE, RECURRING_TEMPLATE, paths } from './constants.js';
+import { formatLine, insertLine, money, monthOf, parseLedger } from './domain/ledger.js';
 import { parseBudget } from './domain/reports.js';
 import { parseRecurring } from './domain/recurring.js';
+
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Lê tudo de Financas/ e mantém em memória; as notas são a fonte de verdade.
 export class FinStore {
@@ -89,5 +91,26 @@ export class FinStore {
     if (this.app.vault.getAbstractFileByPath(path)) return;
     await this.ensureFolder(path.split('/').slice(0, -1).join('/'));
     await this.app.vault.create(path, content);
+  }
+
+  async appendLine(path, line) {
+    await this.ensureNote(path, path === this.paths.budget ? BUDGET_TEMPLATE : RECURRING_TEMPLATE);
+    const f = this.app.vault.getAbstractFileByPath(path);
+    await this.app.vault.process(f, (c) => c.replace(/\s*$/, '\n') + line + '\n');
+    await this.load();
+  }
+
+  // Troca a linha da categoria em Orcamento.md (0 remove).
+  async setBudget(category, cents) {
+    const path = this.paths.budget;
+    await this.ensureNote(path, BUDGET_TEMPLATE);
+    const f = this.app.vault.getAbstractFileByPath(path);
+    const re = new RegExp('^\\s*[-*]\\s+#?' + escapeRe(category) + '\\s*:.*$', 'm');
+    const line = '- ' + category + ': ' + money(cents);
+    await this.app.vault.process(f, (c) => {
+      if (re.test(c)) return cents ? c.replace(re, line) : c.replace(re, '').replace(/\n{3,}/g, '\n\n');
+      return cents ? c.replace(/\s*$/, '\n') + line + '\n' : c;
+    });
+    await this.load();
   }
 }

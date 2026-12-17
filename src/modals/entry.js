@@ -1,6 +1,5 @@
 import * as obsidian from 'obsidian';
 import { parseMoney } from 'obsidian-kit';
-import { installments } from '../domain/ledger.js';
 
 const KINDS = { despesa: 'Despesa', receita: 'Receita', transferencia: 'Transferência' };
 
@@ -10,7 +9,7 @@ export class EntryModal extends obsidian.Modal {
     this.plugin = plugin;
     this.modalEl.addClass('fin-modal');
     const today = window.moment().format('YYYY-MM-DD');
-    this.v = Object.assign({ kind: 'despesa', date: today, amount: '', desc: '', account: plugin.settings.defaultAccount, to: '', category: '', parcelas: '1' }, pre);
+    this.v = Object.assign({ kind: 'despesa', date: today, amount: '', desc: '', account: plugin.settings.defaultAccount, to: '', category: '' }, pre);
   }
 
   onOpen() {
@@ -47,7 +46,6 @@ export class EntryModal extends obsidian.Modal {
         t.inputEl.setAttr('list', id);
       });
     }
-    if (this.v.kind === 'despesa') new obsidian.Setting(el).setName('Parcelas').setDesc('Divide o valor total em lançamentos mensais.').addText((t) => { t.inputEl.type = 'number'; t.inputEl.min = '1'; t.setValue(this.v.parcelas).onChange(set('parcelas')); });
     new obsidian.Setting(el)
       .addButton((b) => b.setButtonText('Salvar').setCta().onClick(() => this.submit()))
       .addButton((b) => b.setButtonText('Cancelar').onClick(() => this.close()));
@@ -66,10 +64,7 @@ export class EntryModal extends obsidian.Modal {
       return [{ date: v.date, amount: abs, desc: v.desc || 'Transferência', account: v.account, to: v.to, category: '', id: '' }];
     }
     const desc = v.desc.trim() || (v.kind === 'receita' ? 'Receita' : 'Despesa');
-    if (v.kind === 'receita') return [{ date: v.date, amount: abs, desc, account: v.account, to: '', category, id: '' }];
-    const n = Math.max(1, parseInt(v.parcelas, 10) || 1);
-    if (n === 1) return [{ date: v.date, amount: -abs, desc, account: v.account, to: '', category, id: '' }];
-    return installments({ date: v.date, total: -abs, n, desc, account: v.account, category });
+    return [{ date: v.date, amount: v.kind === 'receita' ? abs : -abs, desc, account: v.account, to: '', category, id: '' }];
   }
 
   async submit() {
@@ -81,7 +76,7 @@ export class EntryModal extends obsidian.Modal {
       await this.plugin.store.addEntries(list);
       this.plugin.settings.defaultAccount = this.v.account;
       await this.plugin.saveSettings();
-      new obsidian.Notice(list.length > 1 ? list.length + ' parcelas lançadas.' : 'Lançamento salvo.');
+      new obsidian.Notice('Lançamento salvo.');
       this.close();
     } finally { this.busy = false; }
   }
