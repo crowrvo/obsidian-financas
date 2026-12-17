@@ -1,0 +1,93 @@
+import * as obsidian from 'obsidian';
+import { parseMoney, sanitizeName } from 'obsidian-kit';
+import { paths } from './constants.js';
+import { formatLine, insertLine, monthOf, parseLedger } from './domain/ledger.js';
+import { parseBudget } from './domain/reports.js';
+import { parseRecurring } from './domain/recurring.js';
+
+// Lê tudo de Financas/ e mantém em memória; as notas são a fonte de verdade.
+export class FinStore {
+  constructor(plugin) {
+    this.plugin = plugin;
+    this.app = plugin.app;
+    this.entries = [];
+    this.accounts = [];
+    this.budget = new Map();
+    this.recurring = [];
+  }
+
+  get paths() { return paths(this.plugin.settings); }
+
+  owns(path) { return path.startsWith(this.plugin.settings.root.replace(/\/+$/, '') + '/'); }
+
+  async load() {
+    const p = this.paths;
+    const vault = this.app.vault;
+    const files = vault.getMarkdownFiles();
+    const entries = [];
+    for (const f of files.filter((f) => f.path.startsWith(p.ledger + '/'))) entries.push(...parseLedger(await vault.cachedRead(f), f.path));
+    entries.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    this.entries = entries;
+    this.accounts = files.filter((f) => f.path.startsWith(p.accounts + '/')).map((f) => {
+      const fm = (this.app.metadataCache.getFileCache(f) || {}).frontmatter || {};
+      return { name: f.basename, file: f, type: fm.tipo || 'corrente', initial: parseMoney(fm.saldo_inicial) || 0, active: fm.ativa !== false };
+    }).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    this.budget = parseBudget(await this.readPath(p.budget), parseMoney);
+    this.recurring = parseRecurring(await this.readPath(p.recurring));
+  }
+
+  async readPath(path) {
+    const f = this.app.vault.getAbstractFileByPath(path);
+    return f instanceof obsidian.TFile ? this.app.vault.cachedRead(f) : '';
+  }
+
+  categories() {
+    const set = new Set([...this.budget.keys()]);
+    for (const e of this.entries) if (e.category) set.add(e.category);
+    return [...set].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  }
+
+  async ensureFolder(path) {
+    const parts = path.split('/');
+    for (let i = 1; i <= parts.length; i++) {
+      const p = parts.slice(0, i).join('/');
+      if (!this.app.vault.getAbstractFileByPath(p)) await this.app.vault.createFolder(p);
+    }
+  }
+
+  // Agrupa por mês e grava cada nota mensal uma vez.
+  async addEntries(list) {
+    const byMonth = new Map();
+    for (const e of list) {
+      const ym = monthOf(e.date);
+      if (!byMonth.has(ym)) byMonth.set(ym, []);
+      byMonth.get(ym).push(formatLine(e));
+    }
+    const dir = this.paths.ledger;
+    await this.ensureFolder(dir);
+    for (const [ym, lines] of byMonth) {
+      const path = dir + '/' + ym + '.md';
+      let f = this.app.vault.getAbstractFileByPath(path);
+      if (!(f instanceof obsidian.TFile)) f = await this.app.vault.create(path, '---\ntype: fin-mes\nmes: ' + ym + '\n---\n\n');
+      await this.app.vault.process(f, (c) => lines.reduce((acc, l) => insertLine(acc, l), c));
+    }
+    await this.load();
+  }
+
+  async createAccount(name, type, initial) {
+    const dir = this.paths.accounts;
+    await this.ensureFolder(dir);
+    const path = dir + '/' + sanitizeName(name) + '.md';
+    if (this.app.vault.getAbstractFileByPath(path)) throw new Error('Já existe uma conta com esse nome.');
+    const body = ['---', 'type: fin-conta', 'tipo: ' + type, 'saldo_inicial: ' + JSON.stringify((initial / 100).toFixed(2).replace('.', ',')), 'ativa: true', 'cssclasses: [fin-conta]', '---', '', '```fin-conta', '```', ''];
+    const f = await this.app.vault.create(path, body.join('\n'));
+    await this.load();
+    return f;
+  }
+
+  async ensureNote(path, content) {
+    if (this.app.vault.getAbstractFileByPath(path)) return;
+    await this.ensureFolder(path.split('/').slice(0, -1).join('/'));
+    await this.app.vault.create(path, content);
+  }
+}

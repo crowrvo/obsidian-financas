@@ -1,0 +1,42 @@
+.fin-view { container-type: inline-size; padding: 24px; display: flex; flex-direction: column; gap: 20px; font-variant-numeric: tabular-nums; }
+.fin-view h2, .fin-view h3 { margin: 0; }
+.fin-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fin-nav, .fin-actions { display: flex; align-items: center; gap: 8px; }
+.fin-nav h2 { min-width: 6em; text-align: center; text-transform: capitalize; }
+
+.fin-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.fin-kpi, .fin-card {
+  background: var(--background-secondary); border: 1px solid var(--background-modifier-border);
+  border-radius: 14px; padding: 14px 16px; box-shadow: 0 2px 10px rgba(0,0,0,.06);
+}
+.fin-kpi-label, .fin-muted { color: var(--text-muted); font-size: var(--font-ui-small); }
+.fin-kpi-value { font-size: 1.5em; font-weight: 600; }
+.fin-kpi-hint { color: var(--text-faint); font-size: var(--font-ui-smaller); margin-top: 4px; }
+.fin-view .is-pos, .fin-panel .is-pos { color: var(--color-green); }
+.fin-view .is-neg, .fin-panel .is-neg { color: var(--color-red); }
+
+.fin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.fin-card { display: flex; flex-direction: column; gap: 8px; }
+.fin-row { display: flex; align-items: baseline; gap: 10px; padding: 4px 0; }
+.fin-row > :nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fin-row.is-link { cursor: pointer; border-radius: 6px; }
+.fin-row.is-link:hover { background: var(--background-modifier-hover); }
+.fin-amount { margin-left: auto; white-space: nowrap; }
+
+.fin-bar { height: 6px; border-radius: 3px; background: var(--background-modifier-border); overflow: hidden; }
+.fin-bar-fill { height: 100%; background: var(--interactive-accent); }
+.fin-bar-fill.is-warn { background: var(--color-orange); }
+.fin-bar-fill.is-over { background: var(--color-red); }
+
+.fin-view .kit-chart { display: block; width: 100%; height: auto; overflow: visible; }
+.fin-view .kit-chart .pf-grid { stroke: var(--background-modifier-border); }
+.fin-view .kit-chart .pf-axis { fill: var(--text-muted); font-size: 10px; }
+.fin-view .kit-chart .fin-bar-pos { fill: var(--color-green); }
+.fin-view .kit-chart .fin-bar-neg { fill: var(--color-red); }
+.fin-view .kit-chart rect { fill: var(--interactive-accent); }
+
+.fin-panel { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border: 1px solid var(--background-modifier-border); border-radius: 12px; background: var(--background-secondary); }
+.fin-panel button { align-self: flex-start; }
+.fin-import-info { margin: 8px 0; color: var(--text-muted); }
+body.is-mobile .modal.fin-modal :is(input, select) { min-height: 40px; font-size: 16px; }
+.fin-view .kit-chart .pf-val { fill: var(--text-normal); font-size: 10px; }

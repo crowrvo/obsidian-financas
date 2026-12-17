@@ -1,0 +1,19 @@
+{
+  "name": "obsidian-financas",
+  "private": true,
+  "scripts": {
+    "dev": "node esbuild.config.mjs watch",
+    "build": "node esbuild.config.mjs",
+    "lint": "eslint src",
+    "test": "node --import ./test/setup.mjs --test test/domain.test.mjs && node --test test/smoke.test.mjs"
+  },
+  "dependencies": {
+    "obsidian-kit": "file:../obsidian-kit"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "eslint": "^9.0.0",
+    "globals": "^16.0.0",
+    "obsidian": "^1.8.7"
+  }
+}
