@@ -71,7 +71,7 @@ export default class FinancasPlugin extends obsidian.Plugin {
   }
 
   openEntry(pre) { new EntryModal(this.app, this, pre).open(); }
-  openImport() { new ImportModal(this.app, this).open(); }
+  openImport(account) { new ImportModal(this.app, this, account).open(); }
   openPurchase(pre) { new PurchaseModal(this.app, this, pre).open(); }
   openLoan(pre) { new LoanModal(this.app, this, pre).open(); }
   openRecurring() { new RecurringModal(this.app, this).open(); }

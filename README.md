@@ -22,7 +22,7 @@ Negativo é despesa, positivo é receita. `id:` (opcional) evita duplicar import
 - Barra de cadastros: despesa, receita, transferência, compra parcelada, empréstimo, recorrência, orçamento, conta, importação.
 - Compras parceladas (valor total ou valor da parcela) e empréstimos/financiamentos (taxa % a.m. pela tabela Price ou parcela informada). As parcelas são lançamentos normais com `id:plano:<chave>:<i>/<n>`; o painel mostra o que falta pagar, o próximo vencimento e o comprometimento dos próximos 6 meses.
 - Importação OFX/CSV de extratos com deduplicação.
-- Bloco ` ```fin-conta``` ` na nota da conta: saldo e últimos lançamentos.
+- Nota da conta estilo app de banco (bloco ` ```fin-conta``` `): cartão com saldo (ou fatura e limite no cartão de crédito), ações rápidas, extrato do mês por dia com saldo diário e parcelas em aberto. Frontmatter opcional: `banco`, `cor` (hex), `limite`.
 - `app.plugins.plugins.financas.api` (`monthSummary(ym)`, `balances()`) para o Central.
 
 ## Desenvolvimento

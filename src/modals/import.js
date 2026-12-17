@@ -22,9 +22,10 @@ export function prepareImport(rows, account, existing, isCsv) {
 }
 
 export class ImportModal extends obsidian.Modal {
-  constructor(app, plugin) {
+  constructor(app, plugin, account) {
     super(app);
     this.plugin = plugin;
+    this.account = account;
     this.modalEl.addClass('fin-modal');
     this.rows = null;
   }

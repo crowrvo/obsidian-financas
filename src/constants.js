@@ -7,6 +7,7 @@ export const DEFAULT_SETTINGS = {
   currency: 'BRL',
   defaultAccount: '',
   openOnStart: false,
+  hideValues: false,
 };
 
 export function paths(s) {

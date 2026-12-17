@@ -90,15 +90,17 @@ export class AccountModal extends obsidian.Modal {
     this.plugin = plugin;
     this.types = types;
     this.modalEl.addClass('fin-modal');
-    this.v = { name: '', type: 'corrente', initial: '0' };
+    this.v = { name: '', type: 'corrente', initial: '0', bank: '', limit: '' };
   }
 
   onOpen() {
     const el = this.contentEl;
     el.empty();
     this.titleEl.setText('Nova conta');
-    new obsidian.Setting(el).setName('Nome').addText((t) => { t.onChange((x) => { this.v.name = x; }); window.setTimeout(() => t.inputEl.focus(), 50); });
-    new obsidian.Setting(el).setName('Tipo').addDropdown((d) => d.addOptions(this.types).setValue(this.v.type).onChange((x) => { this.v.type = x; }));
+    new obsidian.Setting(el).setName('Nome').addText((t) => { t.setValue(this.v.name).onChange((x) => { this.v.name = x; }); window.setTimeout(() => t.inputEl.focus(), 50); });
+    new obsidian.Setting(el).setName('Banco / instituição').addText((t) => t.setValue(this.v.bank).onChange((x) => { this.v.bank = x; }));
+    new obsidian.Setting(el).setName('Tipo').addDropdown((d) => d.addOptions(this.types).setValue(this.v.type).onChange((x) => { this.v.type = x; this.onOpen(); }));
+    if (this.v.type === 'cartao') new obsidian.Setting(el).setName('Limite').addText((t) => t.setValue(this.v.limit).onChange((x) => { this.v.limit = x; }));
     new obsidian.Setting(el).setName('Saldo inicial').addText((t) => t.setValue(this.v.initial).onChange((x) => { this.v.initial = x; }));
     new obsidian.Setting(el).addButton((b) => b.setButtonText('Criar').setCta().onClick(() => this.submit()));
   }
@@ -109,7 +111,7 @@ export class AccountModal extends obsidian.Modal {
     if (!name) { new obsidian.Notice('Informe o nome.'); return; }
     if (initial == null) { new obsidian.Notice('Saldo inicial inválido.'); return; }
     try {
-      const f = await this.plugin.store.createAccount(name, this.v.type, initial);
+      const f = await this.plugin.store.createAccount(name, this.v.type, initial, { bank: this.v.bank.trim(), limit: parseMoney(this.v.limit) || 0 });
       this.close();
       this.app.workspace.getLeaf(false).openFile(f);
     } catch (e) { new obsidian.Notice(e.message); }

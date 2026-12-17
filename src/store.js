@@ -32,7 +32,10 @@ export class FinStore {
     this.entries = entries;
     this.accounts = files.filter((f) => f.path.startsWith(p.accounts + '/')).map((f) => {
       const fm = (this.app.metadataCache.getFileCache(f) || {}).frontmatter || {};
-      return { name: f.basename, file: f, type: fm.tipo || 'corrente', initial: parseMoney(fm.saldo_inicial) || 0, active: fm.ativa !== false };
+      return {
+        name: f.basename, file: f, type: fm.tipo || 'corrente', initial: parseMoney(fm.saldo_inicial) || 0, active: fm.ativa !== false,
+        bank: fm.banco || '', color: fm.cor || '', limit: parseMoney(fm.limite) || 0,
+      };
     }).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
     this.budget = parseBudget(await this.readPath(p.budget), parseMoney);
     this.recurring = parseRecurring(await this.readPath(p.recurring));
@@ -76,12 +79,12 @@ export class FinStore {
     await this.load();
   }
 
-  async createAccount(name, type, initial) {
+  async createAccount(name, type, initial, extra = {}) {
     const dir = this.paths.accounts;
     await this.ensureFolder(dir);
     const path = dir + '/' + sanitizeName(name) + '.md';
     if (this.app.vault.getAbstractFileByPath(path)) throw new Error('Já existe uma conta com esse nome.');
-    const body = ['---', 'type: fin-conta', 'tipo: ' + type, 'saldo_inicial: ' + JSON.stringify((initial / 100).toFixed(2).replace('.', ',')), 'ativa: true', 'cssclasses: [fin-conta]', '---', '', '```fin-conta', '```', ''];
+    const body = ['---', 'type: fin-conta', 'tipo: ' + type, 'saldo_inicial: ' + JSON.stringify((initial / 100).toFixed(2).replace('.', ',')), 'ativa: true', ...(extra.bank ? ['banco: ' + JSON.stringify(extra.bank)] : []), ...(extra.limit ? ['limite: ' + JSON.stringify(money(extra.limit))] : []), 'cssclasses: [fin-conta]', '---', '', '```fin-conta', '```', ''];
     const f = await this.app.vault.create(path, body.join('\n'));
     await this.load();
     return f;
