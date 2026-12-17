@@ -37,6 +37,7 @@ export class FinStore {
         bank: fm.banco || '', color: fm.cor || '', limit: parseMoney(fm.limite) || 0,
       };
     }).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    for (const a of this.accounts) if (![].concat(((this.app.metadataCache.getFileCache(a.file) || {}).frontmatter || {}).cssclasses || []).includes('fin-conta')) this.ensureClass(a.file, 'fin-conta');
     this.budget = parseBudget(await this.readPath(p.budget), parseMoney);
     this.recurring = parseRecurring(await this.readPath(p.recurring));
   }
@@ -73,10 +74,19 @@ export class FinStore {
     for (const [ym, lines] of byMonth) {
       const path = dir + '/' + ym + '.md';
       let f = this.app.vault.getAbstractFileByPath(path);
-      if (!(f instanceof obsidian.TFile)) f = await this.app.vault.create(path, '---\ntype: fin-mes\nmes: ' + ym + '\n---\n\n');
+      if (!(f instanceof obsidian.TFile)) f = await this.app.vault.create(path, '---\ntype: fin-mes\nmes: ' + ym + '\ncssclasses: [fin-mes]\n---\n\n');
       await this.app.vault.process(f, (c) => lines.reduce((acc, l) => insertLine(acc, l), c));
+      await this.ensureClass(f, 'fin-mes');
     }
     await this.load();
+  }
+
+  // Notas antigas sem a classe passam a ocultar as propriedades também.
+  async ensureClass(f, cls) {
+    const fm = (this.app.metadataCache.getFileCache(f) || {}).frontmatter || {};
+    const cur = [].concat(fm.cssclasses || []);
+    if (cur.includes(cls)) return;
+    await this.app.fileManager.processFrontMatter(f, (x) => { x.cssclasses = [...cur, cls]; });
   }
 
   async createAccount(name, type, initial, extra = {}) {

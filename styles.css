@@ -107,3 +107,8 @@ body.is-mobile .modal.fin-modal :is(input, select) { min-height: 40px; font-size
   .fin-round { min-width: 60px; }
   .fin-round-icon { width: 46px; height: 46px; }
 }
+
+/* propriedades ocultas nas notas do plugin, como no Central */
+:is(.markdown-preview-view, .markdown-source-view):is(.fin-conta, .fin-mes) .metadata-container,
+:is(.markdown-source-view, .markdown-preview-view):has(.block-language-fin-conta) .metadata-container { display: none; }
+:is(.markdown-source-view, .markdown-preview-view):is(.fin-conta, .fin-mes) .inline-title { margin-bottom: .3em; }
