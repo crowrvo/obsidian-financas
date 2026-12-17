@@ -8,7 +8,7 @@
     "test": "node --import ./test/setup.mjs --test test/domain.test.mjs && node --test test/smoke.test.mjs"
   },
   "dependencies": {
-    "obsidian-kit": "file:../obsidian-kit"
+    "obsidian-kit": "github:crowrvo/obsidian-kit#v0.1.0"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
