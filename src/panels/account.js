@@ -4,7 +4,7 @@ import { ACCOUNT_TYPES } from '../constants.js';
 import { addMonths, deltaFor, monthOf } from '../domain/ledger.js';
 import { planStatus } from '../domain/plans.js';
 
-const TYPE_ICON = { corrente: 'landmark', poupanca: 'piggy-bank', cartao: 'credit-card', investimento: 'trending-up', dinheiro: 'banknote' };
+const TYPE_ICON = { corrente: 'landmark', digital: 'smartphone', poupanca: 'piggy-bank', cartao: 'credit-card', investimento: 'trending-up', dinheiro: 'banknote' };
 const WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const MO = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -70,6 +70,9 @@ export class AccountPanel extends obsidian.MarkdownRenderChild {
     const names = id.createDiv();
     names.createDiv({ cls: 'fin-hero-bank', text: acc.bank || ACCOUNT_TYPES[acc.type] || acc.type });
     names.createDiv({ cls: 'fin-hero-name', text: acc.name });
+    const edit = top.createEl('button', { cls: 'fin-hero-eye', attr: { 'aria-label': 'Editar conta' } });
+    obsidian.setIcon(edit, 'pencil');
+    edit.addEventListener('click', () => this.plugin.openAccountEdit(acc));
     const eye = top.createEl('button', { cls: 'fin-hero-eye', attr: { 'aria-label': 'Mostrar/ocultar valores' } });
     obsidian.setIcon(eye, this.plugin.settings.hideValues ? 'eye-off' : 'eye');
     eye.addEventListener('click', async () => { this.plugin.settings.hideValues = !this.plugin.settings.hideValues; await this.plugin.saveSettings(); });

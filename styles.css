@@ -58,6 +58,7 @@ body.is-mobile .modal.fin-modal :is(input, select) { min-height: 40px; font-size
   box-shadow: 0 10px 30px color-mix(in srgb, var(--fin-hero) 35%, transparent);
 }
 .fin-hero::after { content: ''; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: rgba(255,255,255,.08); }
+.fin-hero.is-digital { --fin-hero: #8a05be; }
 .fin-hero.is-poupanca { --fin-hero: #0f9d76; }
 .fin-hero.is-cartao { --fin-hero: #2b2d42; }
 .fin-hero.is-investimento { --fin-hero: #c27c0e; }
@@ -68,6 +69,7 @@ body.is-mobile .modal.fin-modal :is(input, select) { min-height: 40px; font-size
 .fin-hero-icon svg { width: 20px; height: 20px; }
 .fin-hero-bank { font-size: .8em; opacity: .8; text-transform: uppercase; letter-spacing: .06em; }
 .fin-hero-name { font-weight: 600; font-size: 1.1em; }
+.fin-hero-top > .fin-hero-eye:nth-child(2) { margin-left: auto; margin-right: 8px; }
 .fin-hero .fin-hero-eye { background: rgba(255,255,255,.16) !important; color: #fff; box-shadow: none; border-radius: 50%; width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center; }
 .fin-hero-label { opacity: .8; font-size: .9em; position: relative; z-index: 1; }
 .fin-hero-balance { font-size: 2.2em; font-weight: 700; letter-spacing: -.02em; position: relative; z-index: 1; }

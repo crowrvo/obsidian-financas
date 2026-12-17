@@ -77,6 +77,8 @@ export default class FinancasPlugin extends obsidian.Plugin {
   openRecurring() { new RecurringModal(this.app, this).open(); }
   openBudget() { new BudgetModal(this.app, this).open(); }
 
+  openAccountEdit(acc) { new AccountModal(this.app, this, ACCOUNT_TYPES, acc).open(); }
+
   async openAccount() {
     const p = this.store.paths;
     await this.store.ensureNote(p.budget, BUDGET_TEMPLATE);

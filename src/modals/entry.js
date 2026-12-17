@@ -85,24 +85,28 @@ export class EntryModal extends obsidian.Modal {
 }
 
 export class AccountModal extends obsidian.Modal {
-  constructor(app, plugin, types) {
+  constructor(app, plugin, types, acc) {
     super(app);
     this.plugin = plugin;
     this.types = types;
+    this.acc = acc || null;
     this.modalEl.addClass('fin-modal');
-    this.v = { name: '', type: 'corrente', initial: '0', bank: '', limit: '' };
+    const fmt = (c) => (c / 100).toFixed(2).replace('.', ',');
+    this.v = acc
+      ? { name: acc.name, type: acc.type, initial: fmt(acc.initial), bank: acc.bank, limit: acc.limit ? fmt(acc.limit) : '' }
+      : { name: '', type: 'corrente', initial: '0', bank: '', limit: '' };
   }
 
   onOpen() {
     const el = this.contentEl;
     el.empty();
-    this.titleEl.setText('Nova conta');
+    this.titleEl.setText(this.acc ? 'Editar conta' : 'Nova conta');
     new obsidian.Setting(el).setName('Nome').addText((t) => { t.setValue(this.v.name).onChange((x) => { this.v.name = x; }); window.setTimeout(() => t.inputEl.focus(), 50); });
     new obsidian.Setting(el).setName('Banco / instituição').addText((t) => t.setValue(this.v.bank).onChange((x) => { this.v.bank = x; }));
     new obsidian.Setting(el).setName('Tipo').addDropdown((d) => d.addOptions(this.types).setValue(this.v.type).onChange((x) => { this.v.type = x; this.onOpen(); }));
     if (this.v.type === 'cartao') new obsidian.Setting(el).setName('Limite').addText((t) => t.setValue(this.v.limit).onChange((x) => { this.v.limit = x; }));
     new obsidian.Setting(el).setName('Saldo inicial').addText((t) => t.setValue(this.v.initial).onChange((x) => { this.v.initial = x; }));
-    new obsidian.Setting(el).addButton((b) => b.setButtonText('Criar').setCta().onClick(() => this.submit()));
+    new obsidian.Setting(el).addButton((b) => b.setButtonText(this.acc ? 'Salvar' : 'Criar').setCta().onClick(() => this.submit()));
   }
 
   async submit() {
@@ -111,7 +115,14 @@ export class AccountModal extends obsidian.Modal {
     if (!name) { new obsidian.Notice('Informe o nome.'); return; }
     if (initial == null) { new obsidian.Notice('Saldo inicial inválido.'); return; }
     try {
-      const f = await this.plugin.store.createAccount(name, this.v.type, initial, { bank: this.v.bank.trim(), limit: parseMoney(this.v.limit) || 0 });
+      const extra = { bank: this.v.bank.trim(), limit: parseMoney(this.v.limit) || 0 };
+      if (this.acc) {
+        await this.plugin.store.updateAccount(this.acc, name, this.v.type, initial, extra);
+        new obsidian.Notice('Conta atualizada.');
+        this.close();
+        return;
+      }
+      const f = await this.plugin.store.createAccount(name, this.v.type, initial, extra);
       this.close();
       this.app.workspace.getLeaf(false).openFile(f);
     } catch (e) { new obsidian.Notice(e.message); }

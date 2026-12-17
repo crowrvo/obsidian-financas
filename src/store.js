@@ -100,6 +100,27 @@ export class FinStore {
     return f;
   }
 
+  // Edita a conta existente (frontmatter) e renomeia a nota se o nome mudou (o Obsidian atualiza os [[links]]).
+  async updateAccount(acc, name, type, initial, extra = {}) {
+    const f = acc.file;
+    const clean = sanitizeName(name);
+    if (clean !== acc.name) {
+      if (this.accounts.some((o) => o.file !== f && o.name.toLowerCase() === clean.toLowerCase())) throw new Error('Já existe uma conta com esse nome.');
+      if (this.app.vault.getConfig && this.app.vault.getConfig('alwaysUpdateLinks') === false) new obsidian.Notice('Atualização automática de links desligada: lançamentos que apontam para "' + acc.name + '" podem ficar órfãos.');
+      const path = this.paths.accounts + '/' + clean + '.md';
+      if (clean.toLowerCase() === acc.name.toLowerCase()) await this.app.fileManager.renameFile(f, this.paths.accounts + '/' + clean + '-tmp-' + Date.now() + '.md');
+      await this.app.fileManager.renameFile(f, path);
+    }
+    await this.app.fileManager.processFrontMatter(f, (x) => {
+      x.tipo = type;
+      x.saldo_inicial = (initial / 100).toFixed(2).replace('.', ',');
+      if (extra.bank) x.banco = extra.bank; else delete x.banco;
+      if (type === 'cartao' && extra.limit) x.limite = money(extra.limit); else delete x.limite;
+    });
+    await this.load();
+    return f;
+  }
+
   async ensureNote(path, content) {
     if (this.app.vault.getAbstractFileByPath(path)) return;
     await this.ensureFolder(path.split('/').slice(0, -1).join('/'));

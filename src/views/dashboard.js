@@ -50,15 +50,15 @@ export class FinView extends obsidian.ItemView {
       b.addEventListener('click', fn);
     };
     const p = this.plugin;
-    quick('minus-circle', 'Despesa', () => p.openEntry({ kind: 'despesa' }), true);
-    quick('plus-circle', 'Receita', () => p.openEntry({ kind: 'receita' }));
-    quick('arrow-left-right', 'Transferência', () => p.openEntry({ kind: 'transferencia' }));
-    quick('credit-card', 'Compra parcelada', () => p.openPurchase());
-    quick('landmark', 'Empréstimo', () => p.openLoan());
-    quick('repeat', 'Recorrência', () => p.openRecurring());
-    quick('target', 'Orçamento', () => p.openBudget());
-    quick('wallet', 'Conta', () => p.openAccount());
-    quick('file-down', 'Importar', () => p.openImport());
+    quick('minus-circle', '+ Despesa', () => p.openEntry({ kind: 'despesa' }), true);
+    quick('plus-circle', '+ Receita', () => p.openEntry({ kind: 'receita' }));
+    quick('arrow-left-right', '+ Transferência', () => p.openEntry({ kind: 'transferencia' }));
+    quick('credit-card', '+ Compra parcelada', () => p.openPurchase());
+    quick('landmark', '+ Empréstimo', () => p.openLoan());
+    quick('repeat', '+ Recorrência', () => p.openRecurring());
+    quick('target', '+ Orçamento', () => p.openBudget());
+    quick('wallet', '+ Conta', () => p.openAccount());
+    quick('file-down', '+ Importar', () => p.openImport());
     quick('calendar-check', 'Gerar recorrentes', () => p.generateRecurring(this.ym));
 
     const s = monthSummary(store.entries, this.ym);
@@ -91,6 +91,9 @@ export class FinView extends obsidian.ItemView {
       row.createSpan({ cls: 'fin-muted', text: ACCOUNT_TYPES[a.type] || a.type });
       const v = bal.get(a.name) || 0;
       row.createSpan({ cls: 'fin-amount ' + (v < 0 ? 'is-neg' : ''), text: fmtMoney(v, cur) });
+      const edit = row.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Editar conta' } });
+      obsidian.setIcon(edit, 'pencil');
+      edit.addEventListener('click', (ev) => { ev.stopPropagation(); this.plugin.openAccountEdit(a); });
       row.addEventListener('click', () => this.app.workspace.getLeaf(false).openFile(a.file));
     }
     btn('plus', 'Nova conta', () => this.plugin.openAccount(), acc);

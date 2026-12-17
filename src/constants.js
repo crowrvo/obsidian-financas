@@ -1,6 +1,6 @@
 export const VIEW_TYPE = 'financas-dashboard';
 
-export const ACCOUNT_TYPES = { corrente: 'Conta corrente', poupanca: 'Poupança', cartao: 'Cartão de crédito', investimento: 'Investimento', dinheiro: 'Dinheiro' };
+export const ACCOUNT_TYPES = { corrente: 'Conta corrente', digital: 'Conta digital', poupanca: 'Poupança', cartao: 'Cartão de crédito', investimento: 'Investimento', dinheiro: 'Dinheiro' };
 
 export const DEFAULT_SETTINGS = {
   root: 'Financas',
